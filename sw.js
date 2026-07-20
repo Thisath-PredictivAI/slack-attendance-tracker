@@ -1,5 +1,5 @@
 // PredictivAI Check-In — Service Worker
-const CACHE_NAME = 'pai-office-v5';
+const CACHE_NAME = 'pai-office-v7';
 const ASSETS = [
     './',
     './index.html',
@@ -36,5 +36,18 @@ self.addEventListener('fetch', event => {
 
     event.respondWith(
         caches.match(event.request).then(cached => cached || fetch(event.request))
+    );
+});
+
+// Notification click: focus an already-open app window, or open a new one
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+            for (const client of clientList) {
+                if ('focus' in client) return client.focus();
+            }
+            if (self.clients.openWindow) return self.clients.openWindow('./');
+        })
     );
 });
