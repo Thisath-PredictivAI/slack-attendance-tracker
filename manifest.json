@@ -1,7 +1,7 @@
 {
-    "name": "PredictivAI Check-In",
+    "name": "PredictivAI",
     "short_name": "PredictivAI",
-    "description": "Quick Slack attendance check-in for PredictivAI",
+    "description": "Logs staff attendance directly to a Slack channel.",
     "start_url": "./index.html",
     "display": "standalone",
     "background_color": "#080c18",
