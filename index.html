@@ -902,11 +902,6 @@
     </div>
 
     <div class="field">
-        <label for="nameInput">Full Name</label>
-        <input type="text" id="nameInput" placeholder="Your name" autocomplete="name" inputmode="text">
-    </div>
-
-    <div class="field">
         <label for="displayNameInput">Display Name</label>
         <input type="text" id="displayNameInput" placeholder="Display name" autocomplete="off" inputmode="text">
         <div class="hint">Sent in Slack messages. e.g. "John check in 09:00"</div>
@@ -934,7 +929,6 @@
 
 // ── State ──────────────────────────────────────────────────────────
 const S = {
-    name:        '',
     displayName: '',
     token:       '',
     channel:     '',
@@ -946,7 +940,6 @@ const ICON_MOON = `<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1
 const ICON_SUN  = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
 
 try {
-    S.name        = localStorage.getItem('pai_name')         || '';
     S.displayName = localStorage.getItem('pai_display_name') || '';
     S.token       = localStorage.getItem('pai_token')        || '';
     S.channel     = localStorage.getItem('pai_channel')      || '';
@@ -965,7 +958,6 @@ const LUNCH_DELAY_MS = LUNCH_REMINDER_MINUTES * 60 * 1000;
 (function init() {
     applyTheme(S.theme, false);
 
-    document.getElementById('nameInput').value        = S.name;
     document.getElementById('displayNameInput').value = S.displayName;
     document.getElementById('tokenInput').value       = S.token;
     document.getElementById('channelInput').value     = S.channel;
@@ -1205,7 +1197,7 @@ async function fireLunchNotification() {
     if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
         try {
             const reg = await navigator.serviceWorker.ready;
-            await reg.showNotification('PredictivAI', { body, tag: 'lunch-reminder', renotify: true });
+            await reg.showNotification('PredictivAI', { body, tag: 'lunch-reminder', renotify: true, requireInteraction: true });
             return;
         } catch (e) {}
     }
@@ -1224,13 +1216,11 @@ function closeSettings() {
 }
 
 function saveSettings() {
-    S.name        = document.getElementById('nameInput').value.trim();
-    S.displayName = document.getElementById('displayNameInput').value.trim() || S.name;
+    S.displayName = document.getElementById('displayNameInput').value.trim();
     S.token       = document.getElementById('tokenInput').value.trim();
     S.channel     = document.getElementById('channelInput').value.trim();
 
     try {
-        localStorage.setItem('pai_name',         S.name);
         localStorage.setItem('pai_display_name', S.displayName);
         localStorage.setItem('pai_token',        S.token);
         localStorage.setItem('pai_channel',      S.channel);
