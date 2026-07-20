@@ -1,0 +1,19 @@
+{
+    "name": "PredictivAI Check-In",
+    "short_name": "PredictivAI",
+    "description": "Quick Slack attendance check-in for PredictivAI",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#080c18",
+    "theme_color": "#080c18",
+    "orientation": "portrait-primary",
+    "lang": "en",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}

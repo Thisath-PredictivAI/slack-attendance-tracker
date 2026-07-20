@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#080c18" id="themeColorMeta">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PredictivAI">
+    <title>PredictivAI</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* ── Dark theme ───────────────────────────────── */
+        :root, [data-theme="dark"] {
+            --bg:           #080c18;
+            --glow-1:       rgba(59, 130, 246, 0.14);
+            --glow-2:       rgba(139, 92, 246, 0.10);
+            --surface:      rgba(255, 255, 255, 0.05);
+            --surface-hard: #111827;
+            --settings-bg:  #0c1424;
+            --border:       rgba(255, 255, 255, 0.09);
+            --border-hard:  #1e293b;
+            --text:         #f1f5f9;
+            --sub:          #94a3b8;
+            --placeholder:  #4b5563;
+            --logo:         #ffffff;
+            --shadow:       rgba(0, 0, 0, 0.45);
+            --meta:         #080c18;
+            --toggle-bg:    rgba(255,255,255,0.1);
+        }
+
+        /* ── Light theme ──────────────────────────────── */
+        [data-theme="light"] {
+            --bg:           #eef2ff;
+            --glow-1:       rgba(59, 130, 246, 0.08);
+            --glow-2:       rgba(139, 92, 246, 0.06);
+            --surface:      rgba(255, 255, 255, 0.72);
+            --surface-hard: #ffffff;
+            --settings-bg:  #ffffff;
+            --border:       rgba(0, 0, 0, 0.07);
+            --border-hard:  #e2e8f0;
+            --text:         #0f172a;
+            --sub:          #64748b;
+            --placeholder:  #9ca3af;
+            --logo:         #0f172a;
+            --shadow:       rgba(0, 0, 0, 0.08);
+            --meta:         #eef2ff;
+            --toggle-bg:    rgba(0,0,0,0.08);
+        }
+
+        /* ── Accent colors (shared) ───────────────────── */
+        :root {
+            --c-in:        #10b981;
+            --c-out:       #f43f5e;
+            --c-head-in:   #38bdf8;
+            --c-head-out:  #fb923c;
+            --c-lunch-in:  #a78bfa;
+            --c-lunch-out: #2dd4bf;
+        }
+
+        html {
+            height: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        body {
+            height: 100%;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse 110% 55% at 50% -8%, var(--glow-1), transparent),
+                radial-gradient(ellipse 65% 50% at 95% 95%, var(--glow-2), transparent);
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overscroll-behavior: none;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100dvh;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* ── Header ───────────────────────────────────── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 0;
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .logo-icon {
+            width: 26px;
+            height: 21px;
+            flex-shrink: 0;
+        }
+
+        .app-name {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        .header-btns {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            color: var(--sub);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.3s, transform 0.15s;
+        }
+        .icon-btn:active           { background: var(--border); }
+        #gearBtn:active            { transform: rotate(35deg); }
+        #themeBtn:active           { transform: scale(0.85); }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s;
+        }
+
+        .settings-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--sub);
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s;
+        }
+
+        /* ── Clock section ────────────────────────────── */
+        .clock-wrap {
+            text-align: center;
+            padding: 20px 20px 16px;
+        }
+
+        .greeting {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--sub);
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+            transition: color 0.3s;
+        }
+
+        .clock-iframe-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 4px 0;
+        }
+
+        .clock-iframe-wrap iframe {
+            pointer-events: none;
+        }
+
+
+        .date-str {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sub);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        /* ── Webhook alert modal ──────────────────────── */
+        .webhook-alert {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 80;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .webhook-alert.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .webhook-alert-card {
+            background: var(--surface-hard);
+            border: 1px solid var(--border-hard);
+            border-radius: 24px;
+            padding: 28px 24px 24px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        .webhook-alert-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(251, 146, 60, 0.12);
+            border: 1px solid rgba(251, 146, 60, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+        .webhook-alert-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke: #fb923c;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .webhook-alert-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .webhook-alert-msg {
+            font-size: 13px;
+            color: var(--sub);
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+        .webhook-alert-btn {
+            width: 100%;
+            padding: 13px;
+            background: #ffffff;
+            border: none;
+            border-radius: 14px;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans', inherit;
+            transition: opacity 0.15s;
+        }
+        .webhook-alert-btn:active { opacity: 0.8; }
+
+        /* ── Button grid ──────────────────────────────── */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+            flex: 1;
+        }
+
+        .action-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            cursor: pointer;
+            overflow: hidden;
+            padding: 16px 12px 14px;
+            user-select: none;
+            transition: transform 0.12s ease, border-color 0.25s, background 0.3s, box-shadow 0.25s;
+            box-shadow: 0 4px 24px var(--shadow), 0 1px 0 rgba(255,255,255,0.04) inset;
+        }
+
+        /* Colored top accent line */
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 14px;
+            right: 14px;
+            height: 2px;
+            border-radius: 0 0 4px 4px;
+            background: var(--btn-color);
+            opacity: 0.7;
+            transition: opacity 0.2s, left 0.2s, right 0.2s;
+        }
+
+        .action-btn:active {
+            transform: scale(0.93);
+        }
+        .action-btn:active::before {
+            opacity: 1;
+            left: 0;
+            right: 0;
+        }
+
+        .action-btn.loading {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Glow overlay on active */
+        .btn-glow {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.2s;
+            border-radius: 24px;
+            background: radial-gradient(circle at 50% 0%, var(--btn-color), transparent 70%);
+        }
+        .action-btn:active .btn-glow { opacity: 0.12; }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            color: var(--text);
+            opacity: 0.88;
+            transition: transform 0.15s, color 0.3s, opacity 0.2s;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-icon svg {
+            width: 34px;
+            height: 34px;
+            stroke-width: 1.6;
+        }
+        .action-btn:active .btn-icon { transform: scale(1.18); opacity: 1; }
+        .action-btn.loading .btn-icon { display: none; }
+
+        .btn-label {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: var(--btn-color);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-sub {
+            font-size: 10.5px;
+            color: var(--sub);
+            min-height: 14px;
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s;
+            letter-spacing: 0.2px;
+        }
+
+        /* Spinner */
+        .btn-spinner {
+            display: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2.5px solid var(--border);
+            border-top-color: var(--btn-color);
+            animation: spin 0.65s linear infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn.loading .btn-icon    { display: none; }
+        .action-btn.loading .btn-spinner { display: block; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Per-action accent colours via custom property */
+        .check-in   { --btn-color: var(--c-in); }
+        .check-out  { --btn-color: var(--c-out); }
+        .head-in    { --btn-color: var(--c-head-in); }
+        .head-out   { --btn-color: var(--c-head-out); }
+        .lunch-in   { --btn-color: var(--c-lunch-in); }
+        .lunch-out  { --btn-color: var(--c-lunch-out); }
+
+        /* Colored box-shadow glow on active */
+        .check-in:active  { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(16,185,129,0.2); }
+        .check-out:active { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(244,63,94,0.2); }
+        .head-in:active   { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(56,189,248,0.2); }
+        .head-out:active  { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(251,146,60,0.2); }
+        .lunch-in:active  { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(167,139,250,0.2); }
+        .lunch-out:active { box-shadow: 0 4px 32px var(--shadow), 0 0 20px rgba(45,212,191,0.2); }
+
+        /* ── Bottom space ─────────────────────────────── */
+        .bottom-space { height: 14px; }
+
+        /* ── Toast ────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--surface-hard);
+            border: 1px solid var(--border-hard);
+            border-radius: 100px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            max-width: calc(100vw - 32px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 200;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s, background 0.3s;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+            pointer-events: none;
+            opacity: 0;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.35), 0 0 16px rgba(16, 185, 129, 0.15);
+        }
+        .toast.error {
+            border-color: rgba(244, 63, 94, 0.6);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.35), 0 0 16px rgba(244, 63, 94, 0.15);
+        }
+
+        /* ── Overlay ──────────────────────────────────── */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.open { opacity: 1; pointer-events: all; }
+
+        /* ── Settings panel ───────────────────────────── */
+        .settings {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--settings-bg);
+            border-top: 1px solid var(--border);
+            border-radius: 32px 32px 0 0;
+            padding: 0 22px;
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+            z-index: 60;
+            transform: translateY(100%);
+            transition: transform 0.44s cubic-bezier(0.32, 0.72, 0, 1), background 0.3s, border-color 0.3s;
+            box-shadow: 0 -8px 40px rgba(0,0,0,0.3);
+        }
+        .settings.open { transform: translateY(0); }
+
+        .handle {
+            width: 36px;
+            height: 4px;
+            background: var(--border-hard);
+            border-radius: 2px;
+            margin: 14px auto 24px;
+            transition: background 0.3s;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .settings-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .settings-icon {
+            font-size: 20px;
+        }
+
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--sub);
+            margin-bottom: 9px;
+            transition: color 0.3s;
+        }
+
+        .field input {
+            width: 100%;
+            background: var(--toggle-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 16px;
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            -webkit-appearance: none;
+            transition: border-color 0.2s, background 0.3s, color 0.3s;
+            font-family: 'DM Sans', inherit;
+            font-weight: 500;
+        }
+        .field input:focus { border-color: #60a5fa; background: transparent; }
+        .field input::placeholder { color: var(--placeholder); font-weight: 400; }
+
+        .hint {
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 7px;
+            line-height: 1.5;
+            transition: color 0.3s;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 6px 0 18px;
+            transition: background 0.3s;
+        }
+
+        /* Theme row */
+        .theme-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .theme-row-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .theme-row-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .theme-row-sub {
+            font-size: 12px;
+            color: var(--sub);
+            transition: color 0.3s;
+        }
+
+        /* Toggle switch */
+        .toggle-track {
+            width: 50px;
+            height: 28px;
+            border-radius: 100px;
+            background: var(--toggle-bg);
+            border: 1.5px solid var(--border);
+            position: relative;
+            cursor: pointer;
+            transition: background 0.25s, border-color 0.25s;
+            flex-shrink: 0;
+            outline: none;
+        }
+        .toggle-track.on {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .toggle-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+        .toggle-track.on .toggle-thumb { transform: translateX(22px); }
+
+        /* ── History panel ───────────────────────────────── */
+        .history-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--settings-bg);
+            border-top: 1px solid var(--border);
+            border-radius: 32px 32px 0 0;
+            padding: 0 22px;
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+            z-index: 60;
+            transform: translateY(100%);
+            transition: transform 0.44s cubic-bezier(0.32, 0.72, 0, 1), background 0.3s, border-color 0.3s;
+            box-shadow: 0 -8px 40px rgba(0,0,0,0.3);
+            max-height: 72vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .history-panel.open { transform: translateY(0); }
+
+        .history-scroll {
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-day { margin-bottom: 20px; }
+
+        .history-day-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--sub);
+            margin-bottom: 10px;
+            transition: color 0.3s;
+        }
+
+        .history-entries {
+            background: var(--toggle-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .history-entry {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .history-entry:last-child { border-bottom: none; }
+
+        .history-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .history-action {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            transition: color 0.3s;
+        }
+
+        .history-time {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--sub);
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--sub);
+            font-size: 14px;
+            line-height: 1.7;
+            padding: 36px 0;
+            transition: color 0.3s;
+        }
+
+        /* Save button */
+        .save-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.2px;
+            transition: opacity 0.15s, transform 0.12s;
+            font-family: 'DM Sans', inherit;
+        }
+        .save-btn:active { opacity: 0.82; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-wrap">
+            <svg class="logo-icon" viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8 78 C12 58 28 18 50 14 C72 18 88 58 92 78"
+                      stroke="var(--logo)" stroke-width="11" stroke-linecap="round" fill="none"/>
+                <circle cx="66" cy="8" r="7" fill="var(--logo)"/>
+            </svg>
+            <span class="app-name">PredictivAI</span>
+        </div>
+        <div class="header-btns">
+            <div class="icon-btn" id="historyBtn" onclick="openHistory()" role="button" aria-label="History">
+                <svg viewBox="0 0 24 24"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+            </div>
+            <div class="icon-btn" id="themeBtn" onclick="toggleTheme()" role="button" aria-label="Toggle theme">
+                <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </div>
+            <div class="icon-btn" id="gearBtn" onclick="openSettings()" role="button" aria-label="Settings">
+                <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clock -->
+    <div class="clock-wrap">
+        <div class="greeting" id="greeting">Good morning</div>
+        <div class="clock-iframe-wrap">
+            <iframe id="themeClock" scrolling="no" frameborder="no" clocktype="html5"
+                    style="overflow:hidden;border:0;margin:0;padding:0;width:227px;height:75px;"
+                    src="https://www.clocklink.com/html5embed.php?clock=008&timezone=GMT0530&color=white&size=227&Title=&Message=&Target=&From=2026,1,1,0,0,0&Color=white">
+            </iframe>
+        </div>
+        <div class="date-str" id="dateStr">Loading…</div>
+    </div>
+
+    <!-- Webhook alert -->
+    <div class="webhook-alert" id="webhookAlert">
+        <div class="webhook-alert-card">
+            <div class="webhook-alert-icon">
+                <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="webhook-alert-title">Slack Not Configured</div>
+            <div class="webhook-alert-msg">Add your Slack User Token and Channel ID in settings to start sending messages.</div>
+            <button class="webhook-alert-btn" onclick="document.getElementById('webhookAlert').classList.remove('show'); openSettings();">Open Settings</button>
+        </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="grid">
+
+        <!-- Check In -->
+        <button class="action-btn check-in" data-action="check in" aria-label="Check In">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/>
+                    <line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+            </div>
+            <div class="btn-label">Check In</div>
+            <div class="btn-sub" id="sub-check-in"></div>
+        </button>
+
+        <!-- Check Out -->
+        <button class="action-btn check-out" data-action="check out" aria-label="Check Out">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <div class="btn-label">Check Out</div>
+            <div class="btn-sub" id="sub-check-out"></div>
+        </button>
+
+        <!-- Head Out -->
+        <button class="action-btn head-out" data-action="Head out" aria-label="Head Out">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                </svg>
+            </div>
+            <div class="btn-label">Head Out</div>
+            <div class="btn-sub" id="sub-Head-out"></div>
+        </button>
+
+        <!-- Head In -->
+        <button class="action-btn head-in" data-action="Head in" aria-label="Head In">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+            </div>
+            <div class="btn-label">Head In</div>
+            <div class="btn-sub" id="sub-Head-in"></div>
+        </button>
+
+        <!-- Lunch Out -->
+        <button class="action-btn lunch-out" data-action="lunch out" aria-label="Lunch Out">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                    <line x1="6" y1="2" x2="6" y2="4"/>
+                    <line x1="10" y1="2" x2="10" y2="4"/>
+                    <line x1="14" y1="2" x2="14" y2="4"/>
+                </svg>
+            </div>
+            <div class="btn-label">Lunch Out</div>
+            <div class="btn-sub" id="sub-lunch-out"></div>
+        </button>
+
+        <!-- Lunch In -->
+        <button class="action-btn lunch-in" data-action="lunch in" aria-label="Lunch In">
+            <div class="btn-glow"></div>
+            <div class="btn-spinner"></div>
+            <div class="btn-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+                    <path d="M7 2v20"/>
+                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+            </div>
+            <div class="btn-label">Lunch In</div>
+            <div class="btn-sub" id="sub-lunch-in"></div>
+        </button>
+
+    </div>
+
+    <div class="bottom-space"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay" onclick="closeSettings(); closeHistory()"></div>
+
+<!-- History panel -->
+<div class="history-panel" id="historyPanel" role="dialog" aria-modal="true" aria-label="History">
+    <div class="handle"></div>
+    <div class="settings-header">
+        <span class="settings-icon">
+            <svg viewBox="0 0 24 24"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+        </span>
+        <h2>History</h2>
+    </div>
+    <div class="history-scroll">
+        <div id="historyContent"></div>
+    </div>
+</div>
+
+<!-- Settings panel -->
+<div class="settings" id="settingsPanel" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="handle"></div>
+
+    <div class="settings-header">
+        <span class="settings-icon">
+            <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <h2>Settings</h2>
+    </div>
+
+    <div class="field">
+        <label for="nameInput">Full Name</label>
+        <input type="text" id="nameInput" placeholder="Your name" autocomplete="name" inputmode="text">
+    </div>
+
+    <div class="field">
+        <label for="displayNameInput">Display Name</label>
+        <input type="text" id="displayNameInput" placeholder="Display name" autocomplete="off" inputmode="text">
+        <div class="hint">Sent in Slack messages. e.g. "John check in 09:00"</div>
+    </div>
+
+    <div class="field">
+        <label for="tokenInput">Slack User Token</label>
+        <input type="text" id="tokenInput" placeholder="xoxp-…"
+               inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="hint">From api.slack.com → Your Apps → OAuth & Permissions → User OAuth Token</div>
+    </div>
+
+    <div class="field">
+        <label for="channelInput">Channel ID</label>
+        <input type="text" id="channelInput" placeholder="C0123456789"
+               inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="hint">Right-click the channel in Slack → View channel details → Copy ID</div>
+    </div>
+
+    <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+</div>
+
+<script>
+'use strict';
+
+// ── State ──────────────────────────────────────────────────────────
+const S = {
+    name:        '',
+    displayName: '',
+    token:       '',
+    channel:     '',
+    theme:       'dark'
+};
+
+// ── Theme icon SVGs (must be defined before init runs) ────────────
+const ICON_MOON = `<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+const ICON_SUN  = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+
+try {
+    S.name        = localStorage.getItem('pai_name')         || '';
+    S.displayName = localStorage.getItem('pai_display_name') || '';
+    S.token       = localStorage.getItem('pai_token')        || '';
+    S.channel     = localStorage.getItem('pai_channel')      || '';
+    S.theme       = localStorage.getItem('pai_theme')        || 'dark';
+} catch (e) {}
+
+const DAYS    = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ACTIONS = ['check in','check out','Head in','Head out','lunch in','lunch out'];
+let toastTimer;
+let lunchTimer = null;
+const LUNCH_DELAY_MS = 20 * 60 * 1000;
+
+// ── Boot ───────────────────────────────────────────────────────────
+(function init() {
+    applyTheme(S.theme, false);
+
+    document.getElementById('nameInput').value        = S.name;
+    document.getElementById('displayNameInput').value = S.displayName;
+    document.getElementById('tokenInput').value       = S.token;
+    document.getElementById('channelInput').value     = S.channel;
+
+    document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAction(btn));
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    refreshWarning();
+    loadLastTimes();
+    resumeLunchReminder();
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+
+})();
+
+// ── Theme ──────────────────────────────────────────────────────────
+function applyTheme(theme, animate) {
+    const html = document.documentElement;
+    if (!animate) {
+        html.style.transition = 'none';
+        document.body.style.transition = 'none';
+    }
+    html.setAttribute('data-theme', theme);
+    if (!animate) {
+        requestAnimationFrame(() => {
+            html.style.transition = '';
+            document.body.style.transition = '';
+        });
+    }
+
+    const isDark = theme === 'dark';
+    document.getElementById('themeBtn').innerHTML = isDark ? ICON_MOON : ICON_SUN;
+    document.getElementById('themeColorMeta').setAttribute('content', isDark ? '#080c18' : '#eef2ff');
+    const clockColor = isDark ? 'white' : 'black';
+    document.getElementById('themeClock').src = 'https://www.clocklink.com/html5embed.php?clock=008&timezone=GMT0530&color=' + clockColor + '&size=227&Title=&Message=&Target=&From=2026,1,1,0,0,0&Color=' + clockColor;
+}
+
+function toggleTheme() {
+    S.theme = S.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(S.theme, true);
+    try { localStorage.setItem('pai_theme', S.theme); } catch(e) {}
+}
+
+function getGreeting(h) {
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+}
+
+function updateClock() {
+    const now = new Date();
+    const h   = now.getHours();
+
+    document.getElementById('greeting').textContent = S.name ? getGreeting(h) + ', ' + S.name : getGreeting(h);
+    document.getElementById('dateStr').textContent  =
+        DAYS[now.getDay()] + '  ·  ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+}
+
+function nowHHMM() {
+    const n = new Date();
+    return String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+}
+
+// ── Warning ────────────────────────────────────────────────────────
+function refreshWarning() {
+    document.getElementById('webhookAlert').classList.toggle('show', !S.token || !S.channel);
+}
+
+// ── Last-used times ────────────────────────────────────────────────
+function loadLastTimes() {
+    ACTIONS.forEach(action => {
+        try {
+            const saved = localStorage.getItem('pai_last_' + action);
+            if (saved) setSubLabel(action, 'Last: ' + saved);
+        } catch(e) {}
+    });
+}
+
+function setSubLabel(action, text) {
+    const el = document.getElementById('sub-' + action);
+    if (el) el.textContent = text;
+}
+
+// ── Send to Slack ──────────────────────────────────────────────────
+async function handleAction(btn) {
+    if (!S.token || !S.channel) {
+        showToast('⚠️ Configure Slack token and channel first', 'warn');
+        openSettings();
+        return;
+    }
+
+    const action = btn.dataset.action;
+    const time   = nowHHMM();
+    const msg    = S.displayName + ' ' + action + ' ' + time;
+
+    btn.classList.add('loading');
+
+    try {
+        const res = await fetch('https://slack.com/api/chat.postMessage', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body:    new URLSearchParams({ token: S.token, channel: S.channel, text: msg })
+        });
+
+        const data = await res.json();
+
+        if (data.ok) {
+            showToast(msg, 'success');
+            try { localStorage.setItem('pai_last_' + action, time); } catch(e) {}
+            setSubLabel(action, 'Last: ' + time);
+            saveToHistory(action, time);
+            if (action === 'lunch out') startLunchReminder();
+            if (action === 'lunch in')  cancelLunchReminder();
+        } else {
+            showToast('Slack error: ' + (data.error || 'unknown'), 'error');
+        }
+    } catch (err) {
+        showToast('Network error, check connection', 'error');
+    } finally {
+        btn.classList.remove('loading');
+    }
+}
+
+// ── History ────────────────────────────────────────────────────────
+const ACTION_COLORS = {
+    'check in':  '#10b981',
+    'check out': '#f43f5e',
+    'Head in':   '#38bdf8',
+    'Head out':  '#fb923c',
+    'lunch in':  '#a78bfa',
+    'lunch out': '#2dd4bf',
+};
+
+function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function saveToHistory(action, time) {
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('pai_history') || '[]'); } catch(e) {}
+    history.push({ action, time, date: todayStr() });
+    const cutoff = new Date(); cutoff.setHours(0,0,0,0); cutoff.setDate(cutoff.getDate() - 2);
+    history = history.filter(e => new Date(e.date + 'T00:00:00') >= cutoff);
+    try { localStorage.setItem('pai_history', JSON.stringify(history)); } catch(e) {}
+}
+
+function dayLabel(dateStr) {
+    const today = todayStr();
+    const yd = new Date(); yd.setDate(yd.getDate() - 1);
+    const yesterday = yd.getFullYear() + '-' + String(yd.getMonth()+1).padStart(2,'0') + '-' + String(yd.getDate()).padStart(2,'0');
+    if (dateStr === today)     return 'Today';
+    if (dateStr === yesterday) return 'Yesterday';
+    const p = dateStr.split('-');
+    const dt = new Date(+p[0], +p[1]-1, +p[2]);
+    return DAYS[dt.getDay()] + ', ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()];
+}
+
+function renderHistory() {
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('pai_history') || '[]'); } catch(e) {}
+
+    const groups = {};
+    history.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+    const sorted = Object.keys(groups).sort().reverse();
+
+    const container = document.getElementById('historyContent');
+    if (!sorted.length) {
+        container.innerHTML = '<div class="history-empty">No history yet.<br>Your check-ins will appear here.</div>';
+        return;
+    }
+
+    container.innerHTML = sorted.map(date => `
+        <div class="history-day">
+            <div class="history-day-label">${dayLabel(date)}</div>
+            <div class="history-entries">
+                ${groups[date].map(e => `
+                    <div class="history-entry">
+                        <span class="history-dot" style="background:${ACTION_COLORS[e.action] || '#94a3b8'}"></span>
+                        <span class="history-action">${e.action.charAt(0).toUpperCase() + e.action.slice(1)}</span>
+                        <span class="history-time">${e.time}</span>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function openHistory() {
+    renderHistory();
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('historyPanel').classList.add('open');
+}
+
+function closeHistory() {
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('historyPanel').classList.remove('open');
+}
+
+// ── Lunch reminder ────────────────────────────────────────────────
+async function startLunchReminder() {
+    cancelLunchReminder();
+    if ('Notification' in window && Notification.permission === 'default') {
+        await Notification.requestPermission();
+    }
+    try { localStorage.setItem('pai_lunch_out_at', Date.now()); } catch(e) {}
+    lunchTimer = setTimeout(fireLunchNotification, LUNCH_DELAY_MS);
+}
+
+function cancelLunchReminder() {
+    clearTimeout(lunchTimer);
+    lunchTimer = null;
+    try { localStorage.removeItem('pai_lunch_out_at'); } catch(e) {}
+}
+
+function resumeLunchReminder() {
+    let savedAt;
+    try { savedAt = parseInt(localStorage.getItem('pai_lunch_out_at')); } catch(e) {}
+    if (!savedAt) return;
+    const remaining = LUNCH_DELAY_MS - (Date.now() - savedAt);
+    if (remaining <= 0) {
+        fireLunchNotification();
+    } else {
+        lunchTimer = setTimeout(fireLunchNotification, remaining);
+    }
+}
+
+function fireLunchNotification() {
+    try { localStorage.removeItem('pai_lunch_out_at'); } catch(e) {}
+    lunchTimer = null;
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('PredictivAI', {
+            body: "Aren't you back yet? Don't forget to tap Lunch In!",
+            icon: 'Logo.png',
+            tag:  'lunch-reminder'
+        });
+    } else {
+        showToast("Aren't you back yet? Tap Lunch In!", 'warn');
+    }
+}
+
+// ── Settings ───────────────────────────────────────────────────────
+function openSettings() {
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('settingsPanel').classList.add('open');
+}
+
+function closeSettings() {
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('settingsPanel').classList.remove('open');
+}
+
+function saveSettings() {
+    S.name        = document.getElementById('nameInput').value.trim();
+    S.displayName = document.getElementById('displayNameInput').value.trim() || S.name;
+    S.token       = document.getElementById('tokenInput').value.trim();
+    S.channel     = document.getElementById('channelInput').value.trim();
+
+    try {
+        localStorage.setItem('pai_name',         S.name);
+        localStorage.setItem('pai_display_name', S.displayName);
+        localStorage.setItem('pai_token',        S.token);
+        localStorage.setItem('pai_channel',      S.channel);
+    } catch(e) {}
+
+    updateClock();
+    closeSettings();
+    refreshWarning();
+    showToast('Settings saved', 'success');
+}
+
+// ── Toast ──────────────────────────────────────────────────────────
+function showToast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
