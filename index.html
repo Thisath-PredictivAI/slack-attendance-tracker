@@ -970,7 +970,8 @@ const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','No
 const ACTIONS = ['check in','check out','Head in','Head out','lunch in','lunch out'];
 let toastTimer;
 let lunchTimer = null;
-const LUNCH_DELAY_MS = 20 * 60 * 1000;
+const LUNCH_REMINDER_MINUTES = 1; // edit this to change how long after "Lunch Out" the reminder fires
+const LUNCH_DELAY_MS = LUNCH_REMINDER_MINUTES * 60 * 1000;
 
 // ── Boot ───────────────────────────────────────────────────────────
 (function init() {
