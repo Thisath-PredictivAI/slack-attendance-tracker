@@ -182,34 +182,28 @@
             padding: 20px 20px 16px;
         }
 
-        .greeting {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--sub);
-            letter-spacing: 0.3px;
-            margin-bottom: 6px;
-            transition: color 0.3s;
-        }
-
         .clock-iframe-wrap {
             display: flex;
             justify-content: center;
-            margin: 4px 0;
+            margin: 4px 0 -90px;   /* pulls following content up to close the gap the scaled-down widget leaves; adjust alongside --clock-scale */
+            transition: filter 0.3s;
         }
 
-        .clock-iframe-wrap iframe {
+        /* Widget is always rendered white; flip it dark for light theme via filter
+           instead of re-rendering it (re-rendering on every toggle was destroying it) */
+        [data-theme="light"] .clock-iframe-wrap {
+            filter: invert(1) hue-rotate(180deg);
+        }
+
+        .clock-iframe-wrap iframe,
+        .clock-iframe-wrap a {
             pointer-events: none;
         }
 
-
-        .date-str {
-            margin-top: 8px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--sub);
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            transition: color 0.3s;
+        .clock-iframe-wrap a {
+            display: inline-block;
+            transform: scale(var(--clock-scale, 0.6));
+            transform-origin: top center;
         }
 
         /* ── Webhook alert modal ──────────────────────── */
@@ -763,14 +757,7 @@
 
     <!-- Clock -->
     <div class="clock-wrap">
-        <div class="greeting" id="greeting">Good morning</div>
-        <div class="clock-iframe-wrap">
-            <iframe id="themeClock" scrolling="no" frameborder="no" clocktype="html5"
-                    style="overflow:hidden;border:0;margin:0;padding:0;width:227px;height:75px;"
-                    src="https://www.clocklink.com/html5embed.php?clock=008&timezone=GMT0530&color=white&size=227&Title=&Message=&Target=&From=2026,1,1,0,0,0&Color=white">
-            </iframe>
-        </div>
-        <div class="date-str" id="dateStr">Loading…</div>
+        <div class="clock-iframe-wrap" id="clockWidgetWrap"></div>
     </div>
 
     <!-- Webhook alert -->
@@ -986,11 +973,10 @@ const LUNCH_DELAY_MS = LUNCH_REMINDER_MINUTES * 60 * 1000;
         btn.addEventListener('click', () => handleAction(btn));
     });
 
-    updateClock();
-    setInterval(updateClock, 1000);
     refreshWarning();
     loadLastTimes();
     resumeLunchReminder();
+    renderClockWidget();
 
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1017,29 +1003,25 @@ function applyTheme(theme, animate) {
     const isDark = theme === 'dark';
     document.getElementById('themeBtn').innerHTML = isDark ? ICON_MOON : ICON_SUN;
     document.getElementById('themeColorMeta').setAttribute('content', isDark ? '#080c18' : '#eef2ff');
-    const clockColor = isDark ? 'white' : 'black';
-    document.getElementById('themeClock').src = 'https://www.clocklink.com/html5embed.php?clock=008&timezone=GMT0530&color=' + clockColor + '&size=227&Title=&Message=&Target=&From=2026,1,1,0,0,0&Color=' + clockColor;
+}
+
+// Created once and left alone — rebuilding this widget on every theme toggle was
+// destroying it. Light-theme recoloring is instead handled purely with a CSS
+// filter on .clock-iframe-wrap (see [data-theme="light"] rule).
+function renderClockWidget() {
+    const wrap = document.getElementById('clockWidgetWrap');
+    wrap.innerHTML = '<a href="https://logwork.com/current-time-in-colombo-sri-lanka-western" class="clock-widget-text" data-timezone="Asia/Colombo" data-language="en" data-textcolor="#ffffff" data-digitscolor="#ffffff">Colombo, Sri Lanka</a>';
+
+    const script = document.createElement('script');
+    script.id  = 'clockWidgetScript';
+    script.src = 'https://cdn.logwork.com/widget/text.js';
+    document.body.appendChild(script);
 }
 
 function toggleTheme() {
     S.theme = S.theme === 'dark' ? 'light' : 'dark';
     applyTheme(S.theme, true);
     try { localStorage.setItem('pai_theme', S.theme); } catch(e) {}
-}
-
-function getGreeting(h) {
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
-}
-
-function updateClock() {
-    const now = new Date();
-    const h   = now.getHours();
-
-    document.getElementById('greeting').textContent = S.name ? getGreeting(h) + ', ' + S.name : getGreeting(h);
-    document.getElementById('dateStr').textContent  =
-        DAYS[now.getDay()] + '  ·  ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
 }
 
 function nowHHMM() {
@@ -1253,7 +1235,6 @@ function saveSettings() {
         localStorage.setItem('pai_channel',      S.channel);
     } catch(e) {}
 
-    updateClock();
     closeSettings();
     refreshWarning();
     showToast('Settings saved', 'success');
