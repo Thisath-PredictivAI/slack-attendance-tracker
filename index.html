@@ -185,7 +185,8 @@
         .clock-iframe-wrap {
             display: flex;
             justify-content: center;
-            margin: 4px 0 -90px;   /* pulls following content up to close the gap the scaled-down widget leaves; adjust alongside --clock-scale */
+            max-width: 850px;      /* caps widget size on wide/desktop viewports; it renders fluid to its container otherwise */
+            margin: 4px auto -90px;   /* pulls following content up to close the gap the scaled-down widget leaves; adjust alongside --clock-scale */
             transition: filter 0.3s;
         }
 
@@ -1204,7 +1205,7 @@ async function fireLunchNotification() {
     if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
         try {
             const reg = await navigator.serviceWorker.ready;
-            await reg.showNotification('PredictivAI', { body, icon: 'Logo.png', tag: 'lunch-reminder', renotify: true });
+            await reg.showNotification('PredictivAI', { body, tag: 'lunch-reminder', renotify: true });
             return;
         } catch (e) {}
     }

@@ -1,5 +1,5 @@
 // PredictivAI Check-In — Service Worker
-const CACHE_NAME = 'pai-office-v1';
+const CACHE_NAME = 'pai-office-v5';
 const ASSETS = [
     './',
     './index.html',
