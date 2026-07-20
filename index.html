@@ -1078,6 +1078,11 @@ async function handleAction(btn) {
     const time   = nowHHMM();
     const msg    = S.displayName + ' ' + action + ' ' + time;
 
+    // Must request permission synchronously within this tap (before any await) or iOS Safari silently blocks it
+    if (action === 'lunch out' && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+
     btn.classList.add('loading');
 
     try {
@@ -1183,11 +1188,8 @@ function closeHistory() {
 }
 
 // ── Lunch reminder ────────────────────────────────────────────────
-async function startLunchReminder() {
+function startLunchReminder() {
     cancelLunchReminder();
-    if ('Notification' in window && Notification.permission === 'default') {
-        await Notification.requestPermission();
-    }
     try { localStorage.setItem('pai_lunch_out_at', Date.now()); } catch(e) {}
     lunchTimer = setTimeout(fireLunchNotification, LUNCH_DELAY_MS);
 }
@@ -1210,18 +1212,20 @@ function resumeLunchReminder() {
     }
 }
 
-function fireLunchNotification() {
+async function fireLunchNotification() {
     try { localStorage.removeItem('pai_lunch_out_at'); } catch(e) {}
     lunchTimer = null;
-    if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('PredictivAI', {
-            body: "Aren't you back yet? Don't forget to tap Lunch In!",
-            icon: 'Logo.png',
-            tag:  'lunch-reminder'
-        });
-    } else {
-        showToast("Aren't you back yet? Tap Lunch In!", 'warn');
+
+    const body = "Aren't you back yet? Don't forget to tap Lunch In!";
+
+    if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+        try {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification('PredictivAI', { body, icon: 'Logo.png', tag: 'lunch-reminder', renotify: true });
+            return;
+        } catch (e) {}
     }
+    showToast("Aren't you back yet? Tap Lunch In!", 'warn');
 }
 
 // ── Settings ───────────────────────────────────────────────────────
